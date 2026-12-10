@@ -1,45 +1,59 @@
-# Clínica Aurora — agente de agendamento
+# Study Assistant — assistente acadêmico
 
-Aplicação didática com frontend HTML/CSS/JavaScript, API Express, OpenRouter com tool calling e Supabase PostgreSQL. Usa apenas dados fictícios. A chave de serviço do Supabase e a chave do OpenRouter ficam no backend.
+Aplicação didática de um assistente acadêmico com frontend HTML/CSS/JavaScript, API Express, OpenRouter com tool calling e Supabase PostgreSQL. Permite cadastrar disciplinas e organizar provas, trabalhos, exercícios e leituras. A chave de serviço do Supabase e a chave do OpenRouter ficam exclusivamente no backend.
 
 ## Pré-requisitos
 
 - Node.js 22 ou superior
-- Conta no [OpenRouter](https://openrouter.ai/) e chave criada em **Keys**
-- Projeto no [Supabase](https://supabase.com/) com acesso ao **SQL Editor** e às chaves em **Project Settings → API**
+- Conta no [OpenRouter](https://openrouter.ai/) com uma chave de API
+- Projeto no [Supabase](https://supabase.com/) com acesso ao SQL Editor e às chaves em Project Settings → API
 
 ## Configuração
 
-1. No Supabase, execute [database/schema.sql](database/schema.sql) no SQL Editor. O script cria tabelas, funções transacionais, índices e dados fictícios para os próximos 21 dias úteis.
-2. Copie `.env.example` para `.env` e preencha `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`. `SUPABASE_ANON_KEY` é documentada para referência, mas não é usada pelo backend.
-3. Escolha em `OPENROUTER_MODEL` um modelo da sua conta que aceite **tool calling**. Disponibilidade e preço de modelos podem mudar.
-4. Instale e inicie:
+1. No Supabase, faça backup do banco antes de migrar. O arquivo [database/schema.sql](database/schema.sql) remove as tabelas específicas da antiga demonstração de clínica e cria as tabelas acadêmicas `subjects` e `activities`. Execute-o no SQL Editor somente depois de confirmar que não precisa dos dados médicos antigos.
+2. Copie `.env.example` para `.env` e preencha `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`. Nunca publique nem compartilhe o arquivo `.env`.
+3. Escolha em `OPENROUTER_MODEL` um modelo da sua conta que aceite tool calling.
+4. No terminal do Codespaces, instale as dependências e inicie:
 
-```powershell
-npm.cmd install
-npm.cmd run dev
+```bash
+npm install
+npm run dev
 ```
 
-Abra `http://localhost:3000`. Em sistemas sem bloqueio do `npm.ps1`, use `npm` normalmente. Para produção, use `npm run start`, configure HTTPS, `APP_ORIGIN` e variáveis de ambiente no provedor. O servidor serve o frontend e a API na mesma origem.
+Abra a URL encaminhada pela aba Ports do Codespaces (porta 3000).
 
-## Como testar
+## Funcionalidades
 
-1. Pergunte pelas especialidades e escolha uma delas.
-2. Peça horários da próxima semana. A resposta deve vir da view `available_slots` do Supabase.
-3. Forneça **dados fictícios** de nome, e-mail e telefone.
-4. Escolha um horário e confirme com “sim” após o resumo apresentado pelo servidor. A confirmação só aparece após `book_appointment` retornar sucesso.
-5. Peça seus agendamentos na mesma aba/sessão e cancele um deles, também confirmando com “sim”. O registro é mantido com status `cancelled`.
-6. Tente reservar o mesmo horário em outra aba. O índice parcial único e a função transacional devem impedir a duplicação.
+- Listar, cadastrar e excluir disciplinas.
+- Listar atividades e filtrar por disciplina, situação e período.
+- Cadastrar provas, trabalhos, exercícios e leituras com prazo.
+- Atualizar atividades e marcá-las como concluídas.
+- Excluir atividades após confirmação explícita.
+- Manter o histórico de conversa no Supabase.
 
-O identificador da conversa fica em `sessionStorage`, então os agendamentos só são listados e cancelados dentro da mesma sessão. **Esta é uma demonstração sem autenticação de pacientes**: não use dados reais nem publique como serviço clínico antes de adicionar autenticação, verificação de identidade, controles de privacidade e políticas de retenção. O histórico de conversa fica no Supabase.
+O assistente deve confirmar os dados antes de cadastrar uma atividade e pedir confirmação explícita antes de excluir registros. As operações são executadas por funções do backend; o modelo não recebe acesso direto ao SQL.
+
+## Testes manuais
+
+Depois de configurar o banco e iniciar o servidor:
+
+1. Pergunte: “Quais disciplinas estão cadastradas?”
+2. Cadastre uma disciplina, informando nome e, se desejar, código e professor.
+3. Peça para listar as disciplinas e confira se a nova disciplina aparece.
+4. Solicite o cadastro de uma prova. Informe disciplina e prazo e confirme o resumo antes do cadastro.
+5. Pergunte quais atividades estão pendentes e confira se a prova aparece.
+6. Peça para marcar a atividade como concluída e depois consulte as atividades concluídas.
+7. Teste a exclusão de uma atividade ou disciplina, verificando que o assistente pede confirmação antes de executar.
 
 ## Estrutura
 
-- `backend/src/agents`: prompt, ciclo de ferramentas e chamada ao OpenRouter
-- `backend/src/tools`: definições das ferramentas expostas ao modelo
-- `backend/src/services`: validação e operações de negócio
-- `backend/src/database`: cliente Supabase restrito ao backend
-- `database/schema.sql`: esquema, funções e dados de demonstração
-- `frontend/public`: interface responsiva
+- `backend/src/agents`: instruções do assistente e integração com OpenRouter
+- `backend/src/tools`: ferramentas disponibilizadas ao modelo
+- `backend/src/services`: validação e operações acadêmicas no Supabase
+- `backend/src/database`: cliente Supabase
+- `database/schema.sql`: tabelas e índices do sistema acadêmico
+- `frontend/public`: interface web
 
-O backend valida os parâmetros e executa todas as operações; o modelo nunca recebe acesso direto a SQL. O endpoint `/api/chat` tem limite de requisições, tamanho máximo de mensagem e tratamento de falhas externas.
+## Limitações da demonstração
+
+Esta versão não possui autenticação de usuários. Não a publique como serviço multiusuário nem armazene dados pessoais ou acadêmicos sensíveis sem implementar autenticação, autorização por usuário e políticas adequadas de segurança. O backend utiliza a chave `SUPABASE_SERVICE_ROLE_KEY), que deve permanecer somente no servidor.
