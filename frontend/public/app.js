@@ -6,9 +6,24 @@ const error = document.querySelector('#error');
 let sessionId = sessionStorage.getItem('studyAssistantSession');
 let busy = false;
 
+function renderMessage(bubble, content) {
+  // Renderiza negrito Markdown sem inserir HTML não confiável na página.
+  const parts = String(content).split(/(\\*\\*[^*]+\\*\\*)/g);
+  for (const part of parts) {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      bubble.append(strong);
+    } else {
+      bubble.append(document.createTextNode(part));
+    }
+  }
+}
+
 function addMessage(content, kind) {
   const item = document.createElement('div'); item.className = `message ${kind}`;
-  const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = content;
+  const bubble = document.createElement('div'); bubble.className = 'bubble';
+  renderMessage(bubble, content);
   const time = document.createElement('time'); time.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   item.append(bubble, time); messages.append(item); messages.scrollTop = messages.scrollHeight;
   return item;
