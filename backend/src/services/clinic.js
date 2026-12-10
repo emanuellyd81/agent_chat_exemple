@@ -6,7 +6,36 @@ const title = z.string().trim().min(2).max(160);
 const optionalText = z.string().trim().max(1000).optional().nullable();
 const date = z.iso.date();
 
+
+function daysBetween(start, end) { return Math.round((Date.parse(end + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) / 86400000); }
+
 export const academic = {
+
+  async overview() {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+    const rows = await this.activities({});
+    const pending = rows.filter(item => item.status === 'pending');
+    const completed = rows.filter(item => item.status === 'completed');
+    const overdue = pending.filter(item => item.due_date < today);
+    const upcoming = pending.filter(item => item.due_date >= today && daysBetween(today, item.due_date) <= 7);
+    const byDate = new Map();
+    for (const item of pending) byDate.set(item.due_date, [...(byDate.get(item.due_date) || []), item]);
+    const overloadedDays = [...byDate.entries()].filter(([, items]) => items.length >= 3).map(([date, items]) => ({ date, count: items.length, titles: items.map(item => item.title) }));
+    return { today, totals: { subjects: (await this.subjects()).length, pending: pending.length, completed: completed.length, overdue: overdue.length, dueWithinSevenDays: upcoming.length }, overdue, upcoming, overloadedDays };
+  },
+  async studyPlan() {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+    const pending = (await this.activities({ status: 'pending' })).filter(item => item.due_date >= today);
+    const weights = { prova: 5, trabalho: 4, exercicio: 2, leitura: 1, outro: 2 };
+    const ranked = pending.map(item => {
+      const daysLeft = daysBetween(today, item.due_date);
+      const urgency = daysLeft <= 2 ? 'alta' : daysLeft <= 7 ? 'média' : 'baixa';
+      const score = Math.max(0, 30 - daysLeft * 2) + (weights[item.type] || 2) * 3;
+      return { ...item, daysLeft, urgency, score };
+    }).sort((a, b) => b.score - a.score || a.due_date.localeCompare(b.due_date));
+    return { today, message: ranked.length ? 'Priorize primeiro os itens de maior pontuação; a pontuação combina proximidade do prazo e tipo de atividade.' : 'Não há atividades pendentes com prazo hoje ou futuro cadastradas.', plan: ranked.map(({ id, title, type, due_date, daysLeft, urgency, score, subjects }) => ({ id, title, type, due_date, daysLeft, urgency, score, subject: subjects?.name || 'Sem disciplina vinculada' })) };
+  },
+
   async subjects() {
     return unwrap(await db.from('subjects').select('id,name,code,teacher,created_at').order('name'));
   },
