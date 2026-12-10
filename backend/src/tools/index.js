@@ -4,6 +4,8 @@ const fn = (name, description, properties, required = []) => ({ type: 'function'
 const str = description => ({ type: 'string', description });
 export const definitions = [
   fn('listar_disciplinas', 'Lista as disciplinas cadastradas.', {}),
+  fn('resumo_academico', 'Gera um painel com contagens, atividades atrasadas, vencimentos em sete dias e dias sobrecarregados.', {}),
+  fn('planejar_estudos', 'Analisa atividades pendentes e retorna uma ordem de estudo priorizada por urgência e tipo.', {}),
   fn('cadastrar_disciplina', 'Cadastra uma disciplina.', { name: str('Nome da disciplina'), code: str('Código opcional'), teacher: str('Professor opcional') }, ['name']),
   fn('excluir_disciplina', 'Exclui uma disciplina pelo UUID. Use somente após confirmação explícita.', { subject_id: str('UUID da disciplina') }, ['subject_id']),
   fn('listar_atividades', 'Lista provas, trabalhos e tarefas. Pode filtrar por disciplina, status e período.', { subject_id: str('UUID da disciplina'), status: str('pending ou completed'), from: str('Data inicial YYYY-MM-DD'), to: str('Data final YYYY-MM-DD') }),
@@ -13,6 +15,8 @@ export const definitions = [
 ];
 const handlers = {
   listar_disciplinas: () => academic.subjects(),
+  resumo_academico: () => academic.overview(),
+  planejar_estudos: () => academic.studyPlan(),
   cadastrar_disciplina: args => academic.createSubject(args),
   excluir_disciplina: args => academic.deleteSubject(args),
   listar_atividades: args => academic.activities(args),
