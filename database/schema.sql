@@ -1,40 +1,32 @@
--- Study Assistant: execute no SQL Editor do Supabase.
--- Mantém conversas e mensagens; substitui as tabelas específicas da clínica.
+-- Study Assistant: schema acadêmico.
+-- Migração não destrutiva: mantém as tabelas e os dados da demonstração anterior.
 create extension if not exists pgcrypto;
 
-drop view if exists available_slots cascade;
-drop table if exists appointments cascade;
-drop table if exists pending_actions cascade;
-drop table if exists doctor_schedules cascade;
-drop table if exists patients cascade;
-drop table if exists doctors cascade;
-drop table if exists specialties cascade;
-
-create table if not exists conversations (
+create table if not exists public.conversations (
   id uuid primary key,
   created_at timestamptz not null default now()
 );
-create table if not exists messages (
+create table if not exists public.messages (
   id bigint generated always as identity primary key,
-  conversation_id uuid not null references conversations(id) on delete cascade,
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
   role text not null check (role in ('user','assistant')),
   content text not null,
   created_at timestamptz not null default now()
 );
-create index if not exists messages_conversation_idx on messages(conversation_id, created_at desc);
+create index if not exists messages_conversation_idx on public.messages(conversation_id, created_at desc);
 
-create table if not exists subjects (
+create table if not exists public.subjects (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   code text,
   teacher text,
   created_at timestamptz not null default now()
 );
-create unique index if not exists subjects_name_unique on subjects(lower(name));
+create unique index if not exists subjects_name_unique on public.subjects(lower(name));
 
-create table if not exists activities (
+create table if not exists public.activities (
   id uuid primary key default gen_random_uuid(),
-  subject_id uuid references subjects(id) on delete set null,
+  subject_id uuid references public.subjects(id) on delete set null,
   title text not null,
   description text,
   type text not null default 'outro' check (type in ('prova','trabalho','exercicio','leitura','outro')),
@@ -42,11 +34,14 @@ create table if not exists activities (
   status text not null default 'pending' check (status in ('pending','completed')),
   created_at timestamptz not null default now()
 );
-create index if not exists activities_due_date_idx on activities(due_date);
-create index if not exists activities_subject_idx on activities(subject_id);
+create index if not exists activities_due_date_idx on public.activities(due_date);
+create index if not exists activities_subject_idx on public.activities(subject_id);
 
-alter table conversations enable row level security;
-alter table messages enable row level security;
-alter table subjects enable row level security;
-alter table activities enable row level security;
--- O backend usa a chave service_role exclusivamente no servidor.
+alter table public.conversations enable row level security;
+alter table public.messages enable row level security;
+alter table public.subjects enable row level security;
+alter table public.activities enable row level security;
+
+-- O backend usa a service_role somente no servidor. Não conceda acesso público.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.conversations, public.messages, public.subjects, public.activities to service_role;
