@@ -10,7 +10,7 @@ Aplicação didática de um assistente acadêmico com frontend HTML/CSS/JavaScri
 
 ## Configuração
 
-1. No Supabase, faça backup do banco antes de migrar. O arquivo [database/schema.sql](database/schema.sql) remove as tabelas específicas da antiga demonstração de clínica e cria as tabelas acadêmicas `subjects` e `activities`. Execute-o no SQL Editor somente depois de confirmar que não precisa dos dados médicos antigos.
+1. No Supabase, faça backup do banco antes de migrar. O arquivo [database/schema.sql](database/schema.sql) cria as tabelas acadêmicas `subjects` e `activities` sem remover as tabelas antigas. Execute-o no SQL Editor para configurar um banco novo.
 2. Copie `.env.example` para `.env` e preencha `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`. Nunca publique nem compartilhe o arquivo `.env`.
 3. Escolha em `OPENROUTER_MODEL` um modelo da sua conta que aceite tool calling.
 4. No terminal do Codespaces, instale as dependências e inicie:
@@ -29,7 +29,7 @@ Abra a URL encaminhada pela aba Ports do Codespaces (porta 3000).
 - Cadastrar provas, trabalhos, exercícios e leituras com prazo.
 - Atualizar atividades e marcá-las como concluídas.
 - Excluir atividades após confirmação explícita.
-- Manter o histórico de conversa no Supabase.
+- Manter o histórico de conversa no Supabase.\n- Gerar um resumo acadêmico com atividades atrasadas, próximas e dias sobrecarregados.\n- Criar uma lista priorizada de estudos com base na proximidade dos prazos e no tipo de atividade.\n- Identificar possíveis concentrações de entregas e sugerir reorganização.\n- Interpretar referências contextuais e datas relativas na conversa.
 
 O assistente deve confirmar os dados antes de cadastrar uma atividade e pedir confirmação explícita antes de excluir registros. As operações são executadas por funções do backend; o modelo não recebe acesso direto ao SQL.
 
@@ -43,7 +43,7 @@ Depois de configurar o banco e iniciar o servidor:
 4. Solicite o cadastro de uma prova. Informe disciplina e prazo e confirme o resumo antes do cadastro.
 5. Pergunte quais atividades estão pendentes e confira se a prova aparece.
 6. Peça para marcar a atividade como concluída e depois consulte as atividades concluídas.
-7. Teste a exclusão de uma atividade ou disciplina, verificando que o assistente pede confirmação antes de executar.
+7. Peça um resumo acadêmico e confira as contagens e os alertas.\n8. Peça um plano de estudos e confira a ordem de prioridade.\n9. Cadastre atividades com prazos próximos e no mesmo dia para demonstrar alertas de urgência e sobrecarga.\n10. Teste a exclusão de uma atividade ou disciplina, verificando que o assistente pede confirmação antes de executar.
 
 ## Estrutura
 
