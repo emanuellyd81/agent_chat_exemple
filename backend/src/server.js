@@ -44,4 +44,4 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 app.get('/{*splat}', (_req, res) => res.sendFile(join(publicDir, 'index.html')));
-app.listen(config().port, () => console.log(`Clínica IA em http://localhost:${config().port}`));
+app.listen(config().port, () => console.log(`Study Assistant em http://localhost:${config().port}`));
