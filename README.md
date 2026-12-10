@@ -56,4 +56,4 @@ Depois de configurar o banco e iniciar o servidor:
 
 ## Limitações da demonstração
 
-Esta versão não possui autenticação de usuários. Não a publique como serviço multiusuário nem armazene dados pessoais ou acadêmicos sensíveis sem implementar autenticação, autorização por usuário e políticas adequadas de segurança. O backend utiliza a chave `SUPABASE_SERVICE_ROLE_KEY), que deve permanecer somente no servidor.
+Esta versão não possui autenticação de usuários. Não a publique como serviço multiusuário nem armazene dados pessoais ou acadêmicos sensíveis sem implementar autenticação, autorização por usuário e políticas adequadas de segurança. O backend utiliza a chave `SUPABASE_SERVICE_ROLE_KEY`, que deve permanecer somente no servidor.
